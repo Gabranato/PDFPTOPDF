@@ -141,6 +141,8 @@ export default function App() {
         {status === "error" && <ErrorBox message={errorMsg} />}
         {status === "success" && resultUrl && <SuccessPanel url={resultUrl} name={resultName} />}
       </div>
+
+      <span className="watermark">create By Gabranato — com Claude papai</span>
     </div>
   );
 }

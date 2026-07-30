@@ -5,17 +5,29 @@
 }
 
 .wrap {
-  min-height: 100%;
-  width: 100%;
+  position: relative;
+  min-height: 100vh;
+  width: 100vw;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 48px 20px;
   background:
     radial-gradient(circle at 20% 15%, rgba(201, 162, 39, 0.10), transparent 45%),
     radial-gradient(circle at 85% 85%, rgba(201, 162, 39, 0.06), transparent 40%),
     #0e1420;
   font-family: 'Inter', sans-serif;
+}
+
+.watermark {
+  position: absolute;
+  bottom: 18px;
+  right: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: rgba(247, 243, 234, 0.28);
+  pointer-events: none;
+  user-select: none;
 }
 
 .card {
