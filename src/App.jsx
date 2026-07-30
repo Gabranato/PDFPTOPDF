@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import { Lock, Loader2 } from "lucide-react";
-import { usePdfLib } from "./hooks/usePdfLib";
+import { usePdfEngines } from "./hooks/usePdfEngines";
 import StatusBadge from "./components/StatusBadge";
 import Dropzone from "./components/Dropzone";
 import PasswordField from "./components/PasswordField";
@@ -8,8 +8,10 @@ import SuccessPanel from "./components/SuccessPanel";
 import ErrorBox from "./components/ErrorBox";
 import "./styles.css";
 
+const RENDER_SCALE = 2; // resolução das páginas renderizadas
+
 export default function App() {
-  const { ready: libReady } = usePdfLib();
+  const { ready: enginesReady } = usePdfEngines();
   const [file, setFile] = useState(null);
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState("idle"); // idle | processing | success | error
@@ -47,14 +49,40 @@ export default function App() {
   };
 
   const handleUnlock = async () => {
-    if (!file || !libReady) return;
+    if (!file || !enginesReady) return;
     setStatus("processing");
     setErrorMsg("");
     try {
       const bytes = await file.arrayBuffer();
-      const { PDFDocument } = window.PDFLib;
-      const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
-      const outBytes = await doc.save();
+      const { pdfjsLib, PDFLib } = window;
+
+      // pdf.js decripta de verdade (RC4/AES) desde que a senha esteja certa
+      const pdfDoc = await pdfjsLib.getDocument({ data: bytes, password: password || undefined }).promise;
+
+      const outDoc = await PDFLib.PDFDocument.create();
+
+      for (let i = 1; i <= pdfDoc.numPages; i++) {
+        const page = await pdfDoc.getPage(i);
+        const viewport = page.getViewport({ scale: RENDER_SCALE });
+
+        const canvas = document.createElement("canvas");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const ctx = canvas.getContext("2d");
+        await page.render({ canvasContext: ctx, viewport }).promise;
+
+        const pngBytes = await new Promise((resolve) => {
+          canvas.toBlob((blob) => blob.arrayBuffer().then(resolve), "image/png");
+        });
+
+        const img = await outDoc.embedPng(pngBytes);
+        const pageWidth = viewport.width / RENDER_SCALE;
+        const pageHeight = viewport.height / RENDER_SCALE;
+        const outPage = outDoc.addPage([pageWidth, pageHeight]);
+        outPage.drawImage(img, { x: 0, y: 0, width: pageWidth, height: pageHeight });
+      }
+
+      const outBytes = await outDoc.save();
       const blob = new Blob([outBytes], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       setResultUrl(url);
@@ -62,9 +90,15 @@ export default function App() {
       setStatus("success");
     } catch (err) {
       setStatus("error");
-      setErrorMsg(
-        "Não rolou tirar a proteção automaticamente. Esse PDF pode usar uma criptografia que o navegador sozinho não decifra — tenta um PDF protegido só contra edição, sem senha de abertura."
-      );
+      if (err?.name === "PasswordException") {
+        setErrorMsg(
+          err.code === 1
+            ? "Esse PDF pede senha pra abrir — digita ela no campo acima e tenta de novo."
+            : "Senha incorreta. Confere e tenta de novo."
+        );
+      } else {
+        setErrorMsg("Não consegui processar esse PDF no navegador. Confirma se o arquivo não está corrompido.");
+      }
     }
   };
 
@@ -84,7 +118,7 @@ export default function App() {
 
         <button
           className="primary-btn"
-          disabled={!file || !libReady || status === "processing"}
+          disabled={!file || !enginesReady || status === "processing"}
           onClick={handleUnlock}
         >
           {status === "processing" ? (
@@ -92,7 +126,7 @@ export default function App() {
               <Loader2 size={16} style={{ animation: "spin 0.9s linear infinite" }} />
               Removendo proteção…
             </>
-          ) : !libReady ? (
+          ) : !enginesReady ? (
             "Carregando motor de PDF…"
           ) : (
             <>
@@ -102,7 +136,7 @@ export default function App() {
           )}
         </button>
 
-        <p className="hint">funciona melhor com PDFs protegidos contra edição/impressão — sem senha de abertura</p>
+        <p className="hint">as páginas viram imagem de alta resolução — funciona até com senha de abertura real, mas o texto deixa de ser selecionável</p>
 
         {status === "error" && <ErrorBox message={errorMsg} />}
         {status === "success" && resultUrl && <SuccessPanel url={resultUrl} name={resultName} />}
