@@ -1,0 +1,266 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+.wrap {
+  min-height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(201, 162, 39, 0.10), transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(201, 162, 39, 0.06), transparent 40%),
+    #0e1420;
+  font-family: 'Inter', sans-serif;
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background: #f7f3ea;
+  border-radius: 22px;
+  padding: 44px 32px 32px;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+/* Signature element: the lock badge that reacts to status */
+.badge {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  background: #10151f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.6);
+}
+.badge::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(201, 162, 39, 0.35);
+  opacity: 0;
+}
+.badge.success::after {
+  opacity: 1;
+  animation: pulse-ring 1.4s ease-out infinite;
+}
+.badge.error { animation: shake 0.45s ease; }
+.badge svg { color: #c9a227; }
+.badge.success svg { color: #6fae82; }
+.badge.error svg { color: #c2593d; }
+.badge.processing svg { color: #c9a227; animation: spin 0.9s linear infinite; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shake {
+  0%, 100% { transform: translateX(-50%); }
+  20% { transform: translateX(calc(-50% - 6px)); }
+  40% { transform: translateX(calc(-50% + 6px)); }
+  60% { transform: translateX(calc(-50% - 4px)); }
+  80% { transform: translateX(calc(-50% + 4px)); }
+}
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+.eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a8272;
+  text-align: center;
+  margin: 6px 0 10px;
+}
+.headline {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.2;
+  color: #1b2430;
+  text-align: center;
+  margin: 0 0 8px;
+}
+.subtext {
+  font-size: 13.5px;
+  color: #6b6455;
+  text-align: center;
+  line-height: 1.5;
+  margin: 0 0 26px;
+}
+
+.dropzone {
+  border: 1.5px dashed #cfc4a6;
+  border-radius: 14px;
+  padding: 22px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  background: rgba(201, 162, 39, 0.03);
+}
+.dropzone:hover, .dropzone.dragover {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.08);
+}
+.dropzone.has-file {
+  border-style: solid;
+  background: rgba(201, 162, 39, 0.06);
+}
+.dropzone svg.upload-icon { color: #b5a986; margin-bottom: 8px; }
+.dropzone-label { font-size: 13.5px; color: #8a8272; }
+.dropzone-label b { color: #4a4436; }
+
+.file-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  color: #4a4436;
+}
+.file-info svg { color: #c9a227; flex-shrink: 0; }
+.file-info .name {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-info .size { color: #a89f88; }
+.file-info button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+  color: #a89f88;
+  display: flex;
+}
+.file-info button:hover { color: #c2593d; }
+
+.field { margin-top: 18px; }
+.field label {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a8272;
+  margin-bottom: 6px;
+}
+.password-wrap { position: relative; }
+.input {
+  width: 100%;
+  border: 1.5px solid #dcd3ba;
+  border-radius: 10px;
+  padding: 11px 42px 11px 14px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: #1b2430;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.input:focus { border-color: #c9a227; }
+.eye-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #a89f88;
+  display: flex;
+}
+.eye-btn:hover { color: #4a4436; }
+
+.primary-btn {
+  width: 100%;
+  margin-top: 24px;
+  background: #c9a227;
+  color: #1b2430;
+  border: none;
+  border-radius: 12px;
+  padding: 13px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 14.5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+.primary-btn:hover:not(:disabled) { background: #dbb536; }
+.primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: #a89f88;
+  text-align: center;
+  margin-top: 10px;
+  line-height: 1.5;
+}
+
+.error-box {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 12.5px;
+  color: #a3402b;
+  background: rgba(194, 89, 61, 0.08);
+  border: 1px solid rgba(194, 89, 61, 0.25);
+  border-radius: 10px;
+  padding: 10px 12px;
+  line-height: 1.45;
+}
+.error-box svg { flex-shrink: 0; margin-top: 1px; }
+
+.success-box {
+  margin-top: 18px;
+  border: 1px solid rgba(111, 174, 130, 0.35);
+  background: rgba(111, 174, 130, 0.09);
+  border-radius: 14px;
+  padding: 16px;
+}
+.success-box .row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #3d6b4a;
+  margin-bottom: 12px;
+}
+.download-btn {
+  width: 100%;
+  background: #3d6b4a;
+  color: #f7f3ea;
+  border: none;
+  border-radius: 10px;
+  padding: 11px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+.download-btn:hover { background: #33593e; }
